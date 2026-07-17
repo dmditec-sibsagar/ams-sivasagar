@@ -1,12 +1,12 @@
 {
-  "name": "Attendance Management System — DITEC Sivasagar",
-  "short_name": "AMS Sivasagar",
-  "description": "GPS-verified attendance portal for DITEC District Unit staff, Sivasagar, Assam.",
+  "name": "Attendance Management System",
+  "short_name": "Attendance",
+  "description": "Attendance Management System - DC Office Sivasagar",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#dde3ec",
+  "background_color": "#1a3c6e",
   "theme_color": "#1a3c6e",
   "icons": [
     {

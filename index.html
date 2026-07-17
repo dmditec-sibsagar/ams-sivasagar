@@ -1,152 +1,234 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Attendance Management System — DITEC, Sivasagar</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Attendance Management System</title>
 
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1a3c6e">
-
-<!-- iOS home-screen support -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AMS Sivasagar">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1a3c6e" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Attendance" />
+<link rel="icon" href="icons/icon-192.png" type="image/png" />
 
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{
-    height:100%;
-    width:100%;
-    overflow:hidden;
-    background:#dde3ec;
-    font-family:'Segoe UI',Arial,sans-serif;
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #1a3c6e;
   }
 
-  #app-frame{
-    position:fixed;
-    top:0;left:0;
-    width:100%;
-    height:100%;
-    border:none;
-    background:#dde3ec;
+  #app-header {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    background: linear-gradient(135deg, #1a3c6e, #2a5c9e, #FF9933);
+    color: #FFD9A0;
+    flex-shrink: 0;
   }
 
-  /* ── Splash / loading screen ── */
-  #splash{
-    position:fixed; inset:0;
-    background:linear-gradient(135deg,#1a3c6e 0%,#2a5c9e 50%,#FF9933 100%);
-    z-index:9999;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:16px;
-    transition:opacity .5s ease;
+  #app-header img {
+    height: 32px;
+    width: 32px;
+    border-radius: 6px;
   }
-  #splash.hide{ opacity:0; pointer-events:none; }
-  #splash img{
-    width:84px; height:84px; border-radius:20px;
-    box-shadow:0 8px 30px rgba(0,0,0,.25);
-  }
-  #splash .title{
-    color:#fff; font-weight:800; font-size:1.1rem; text-align:center;
-    letter-spacing:.02em;
-  }
-  #splash .subtitle{
-    color:rgba(255,255,255,.85); font-size:.8rem; text-align:center;
-  }
-  #splash .spinner{
-    width:28px;height:28px;border-radius:50%;
-    border:3px solid rgba(255,255,255,.35);
-    border-top-color:#fff;
-    animation:spin .8s linear infinite;
-  }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
 
-  /* ── Offline / blocked fallback ── */
-  #fallback{
-    display:none;
-    position:fixed; inset:0;
-    background:#dde3ec;
-    z-index:9998;
-    flex-direction:column; align-items:center; justify-content:center;
-    gap:14px; padding:24px; text-align:center;
+  #app-header .titles {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
   }
-  #fallback.show{ display:flex; }
-  #fallback h2{ color:#1a3c6e; font-size:1.1rem; }
-  #fallback p{ color:#556; font-size:.85rem; max-width:320px; }
-  #fallback a{
-    background:linear-gradient(135deg,#1a3c6e,#2a5c9e);
-    color:#fff; text-decoration:none; font-weight:700;
-    padding:10px 22px; border-radius:10px; font-size:.85rem;
-    margin-top:6px;
+
+  #app-header .titles .main {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  #app-header .titles .sub {
+    font-size: 11px;
+    color: #FFD9A0;
+  }
+
+  #app-header .reload-btn {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,217,160,0.5);
+    color: #FFD9A0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  #frame-wrap {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 56px - 26px);
+  }
+
+  #app-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #ffffff;
+  }
+
+  #loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    gap: 14px;
+    transition: opacity 0.25s ease;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2a5c9e;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #loader p {
+    font-size: 13px;
+    color: #1a3c6e;
+    margin: 0;
+  }
+
+  #fallback {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  #fallback p {
+    color: #333;
+    font-size: 14px;
+    max-width: 320px;
+  }
+
+  #fallback a {
+    background: linear-gradient(135deg, #1a3c6e, #2a5c9e, #FF9933);
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  #app-footer {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f2545;
+    color: #FFD9A0;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
   }
 </style>
 </head>
 <body>
 
-  <div id="splash">
-    <img src="icons/icon-192.png" alt="AMS">
-    <div class="title">Attendance Management System</div>
-    <div class="subtitle">DITEC District Unit · Sivasagar</div>
+<div id="app-header">
+  <img src="icons/icon-192.png" alt="Attendance" />
+  <div class="titles">
+    <span class="main">Attendance Management</span>
+    <span class="sub">DC Office, Sivasagar</span>
+  </div>
+  <button class="reload-btn" onclick="reloadApp()">Reload</button>
+</div>
+
+<div id="frame-wrap">
+  <div id="loader">
     <div class="spinner"></div>
+    <p>Loading Attendance...</p>
   </div>
 
   <div id="fallback">
-    <h2>Unable to load the portal</h2>
-    <p>Please check your internet connection and try again. If the problem continues, open the portal directly in your browser.</p>
-    <a id="direct-link" href="#" target="_blank" rel="noopener">Open in Browser</a>
+    <p>The Attendance Management System couldn't load inside the app. You can open it directly in your browser instead.</p>
+    <a id="open-direct" href="#" target="_blank" rel="noopener">Open in Browser</a>
   </div>
 
-  <!--
-    ⚠️ IMPORTANT: replace APPS_SCRIPT_URL below with your deployed
-    Apps Script Web App /exec URL if it ever changes (e.g. after a
-    fresh deployment on a different script project).
-  -->
-  <iframe
-    id="app-frame"
-    src="https://script.google.com/macros/s/AKfycbwrNzGXejFgq_rNd6KTsddlXw2IUjWjqWHz-LsTK9wr8G2Z0x8cCEGXjEKLwq8BimOV/exec"
-    title="Attendance Management System"
-    allow="geolocation"
-  ></iframe>
+  <iframe id="app-frame" title="Attendance Management System" allow="clipboard-read; clipboard-write; geolocation"></iframe>
+</div>
 
-  <script>
-    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwrNzGXejFgq_rNd6KTsddlXw2IUjWjqWHz-LsTK9wr8G2Z0x8cCEGXjEKLwq8BimOV/exec";
+<div id="app-footer">DM-DITEC &middot; District Administration, Sivasagar</div>
 
-    document.getElementById('direct-link').href = APPS_SCRIPT_URL;
+<script>
+  // ==== CONFIGURE THIS: your AMS (Attendance) Google Apps Script deployment URL ====
+  const ATTENDANCE_URL = "https://script.google.com/macros/s/AKfycbwrNzGXejFgq_rNd6KTsddlXw2IUjWjqWHz-LsTK9wr8G2Z0x8cCEGXjEKLwq8BimOV/exec";
 
-    var frame = document.getElementById('app-frame');
-    var splash = document.getElementById('splash');
-    var fallback = document.getElementById('fallback');
-    var loaded = false;
+  const frame = document.getElementById("app-frame");
+  const loader = document.getElementById("loader");
+  const fallback = document.getElementById("fallback");
+  const openDirect = document.getElementById("open-direct");
 
-    frame.addEventListener('load', function () {
-      loaded = true;
-      splash.classList.add('hide');
-      setTimeout(function () { splash.style.display = 'none'; }, 550);
+  openDirect.href = ATTENDANCE_URL;
+
+  let loaded = false;
+  let failTimer = null;
+
+  function showFallback() {
+    if (loaded) return;
+    loader.style.display = "none";
+    fallback.style.display = "flex";
+    frame.style.display = "none";
+  }
+
+  function reloadApp() {
+    loaded = false;
+    fallback.style.display = "none";
+    loader.style.display = "flex";
+    frame.style.display = "block";
+    frame.src = ATTENDANCE_URL + (ATTENDANCE_URL.includes("?") ? "&" : "?") + "_ts=" + Date.now();
+    clearTimeout(failTimer);
+    failTimer = setTimeout(showFallback, 12000);
+  }
+
+  frame.addEventListener("load", () => {
+    loaded = true;
+    clearTimeout(failTimer);
+    loader.style.display = "none";
+  });
+
+  // Kick off initial load
+  reloadApp();
+
+  // Register service worker for the app SHELL only
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
     });
-
-    // If the iframe hasn't fired 'load' within 12s, assume something
-    // blocked it (offline, or Apps Script rejected framing) and show
-    // the fallback with a direct link instead of leaving a blank screen.
-    setTimeout(function () {
-      if (!loaded) {
-        splash.classList.add('hide');
-        fallback.classList.add('show');
-      }
-    }, 12000);
-
-    // Register service worker (only caches this shell, never the
-    // Apps Script content itself — see sw.js comments).
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function (err) {
-          console.warn('Service worker registration failed:', err);
-        });
-      });
-    }
-  </script>
+  }
+</script>
 
 </body>
 </html>
